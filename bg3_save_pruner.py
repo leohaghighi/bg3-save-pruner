@@ -358,8 +358,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._host_ok():
             return self._json(403, {"error": "Bad host"})
-        if self.path.split("?", 1)[0] == "/":
+        route = self.path.split("?", 1)[0]
+        if route == "/":
             return self._send(200, INDEX_HTML, "text/html; charset=utf-8")
+        if route == "/favicon.ico":  # no icon; answer quietly so the browser console stays clean
+            self.send_response(204)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         self._json(404, {"error": "Not found"})
 
     def do_POST(self):
