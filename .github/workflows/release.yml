@@ -68,13 +68,20 @@ jobs:
           path: dist/BG3-Save-Pruner.exe
           if-no-files-found: error
 
-      - name: Create GitHub release
+      - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${{ github.ref_name }}" "dist/BG3-Save-Pruner.exe" `
-            --title "BG3 Save Pruner ${{ github.ref_name }}" `
-            --generate-notes `
-            --notes "Single-file Windows program. Download **BG3-Save-Pruner.exe**, double-click it, and your browser opens. No Python needed. Windows may show a blue SmartScreen warning because the file is not code-signed: click **More info**, then **Run anyway**. Deletion is permanent, so read the README first."
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # The release was already created (for example in the GitHub web page): just attach the exe.
+            gh release upload $tag "dist/BG3-Save-Pruner.exe" --clobber
+          } else {
+            gh release create $tag "dist/BG3-Save-Pruner.exe" `
+              --title "BG3 Save Pruner $tag" `
+              --generate-notes `
+              --notes "Single-file Windows program. Download **BG3-Save-Pruner.exe**, double-click it, and your browser opens. No Python needed. Windows may show a blue SmartScreen warning because the file is not code-signed: click **More info**, then **Run anyway**. Deletion is permanent, so read the README first."
+          }
