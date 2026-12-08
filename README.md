@@ -14,17 +14,24 @@ Quick saves and autosaves pile up fast (hundreds of folders, gigabytes of disk).
 - Sortable table (click a column title): action, character, type, save name, **playtime**, save number, date, size. Filter by character, type or action, and search by name.
 - Live preview: how many saves will be deleted and how much space it frees. Nothing is deleted until you confirm.
 - Safety checks: unrecognised folders are never touched, and the program refuses to delete if the saves changed since you reviewed them.
-- One Python file, standard library only.
+- One Python file, standard library only, also available as a single Windows `.exe`.
 
 ## Run it
 
+### Windows: single .exe (no Python needed)
+
+1. Open the [**Releases**](../../releases/latest) page and download **BG3-Save-Pruner.exe**.
+2. Double-click it. A black window opens (leave it open) and your browser opens the tool. The saves folder is filled in automatically:
+   `%LOCALAPPDATA%\Larian Studios\Baldur's Gate 3\PlayerProfiles`
+3. Set how many to keep, check the preview, then press **Delete**. Press **Quit** when you are done.
+
+Windows may show a blue **"Windows protected your PC"** (SmartScreen) message, because the file is not code-signed. Click **More info**, then **Run anyway**. The exe is built from this repository's source by GitHub Actions (see `.github/workflows/release.yml`), and some antivirus programs are wary of any program packed with PyInstaller. If you prefer, run the Python version below and read the code first, it is a single file.
+
+### Any system: Python
+
 1. Install [Python 3.8 or newer](https://www.python.org/downloads/) (on Windows, tick **Add python.exe to PATH** in the installer).
 2. Download this repository (green **Code** button, then **Download ZIP**) and unzip it.
-3. **Windows:** double-click `Run-BG3-Save-Pruner.bat`.
-   **Any system:** run `python bg3_save_pruner.py`.
-4. Your browser opens. The saves folder is filled in automatically on Windows:
-   `%LOCALAPPDATA%\Larian Studios\Baldur's Gate 3\PlayerProfiles`
-5. Set how many to keep, check the preview, then press **Delete**. Press **Quit** when you are done.
+3. **Windows:** double-click `Run-BG3-Save-Pruner.bat`. **Any system:** run `python bg3_save_pruner.py`.
 
 Options: `--root PATH` (start in another folder), `--port N`, `--no-browser`.
 
@@ -62,6 +69,8 @@ Early version (0.1). Tested on generated fake save folders that copy the real BG
 ```
 python -m unittest discover -s tests -v
 ```
+
+**Making a release (maintainers):** change `__version__` in `bg3_save_pruner.py`, commit, then push a matching tag, for example `v0.1.1`. GitHub Actions runs the tests, builds `BG3-Save-Pruner.exe` with PyInstaller, smoke-tests it, and publishes the release. The **Run workflow** button on the Actions tab builds the exe without publishing a release.
 
 ## Credits
 
